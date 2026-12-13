@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Galaxy Movies - GalaxyTok Streaming</title>
+  <script>
+    // 1. Anti-Console-Wipe Shield: Neutralize disable-devtool.js so console history is preserved
+    try {
+      Object.defineProperty(window.console, 'clear', {
+        value: function() {
+          console.warn('[Cinema Shield] Blocked disable-devtool from clearing console history.');
+        },
+        writable: false,
+        configurable: false
+      });
+    } catch(e) {
+      window.console.clear = function() {
+        console.warn('[Cinema Shield] Intercepted console.clear().');
+      };
+    }
+
+    // 2. Anti-Ad Popup Shield & Third-Party Cookie Blocker (keeps YouTube cookies)
+    window._blockPopups = true;
+    window._strictSandbox = false;
+    window._blockThirdPartyCookies = true;
+
+    function isYouTubeUrl(url) {
+      return /(?:^https?:\/\/)?(?:www\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)/i.test(String(url || ''));
+    }
+
+    function isVixSrcUrl(url) {
+      return /(?:^https?:\/\/)?(?:www\.)?vixsrc\./i.test(String(url || ''));
+    }
+
+    if (window.location.protocol === 'https:') {
+      try {
+        const cspMeta = document.createElement('meta');
+        cspMeta.httpEquiv = 'Content-Security-Policy';
+        cspMeta.content = 'upgrade-insecure-requests';
+        document.head.appendChild(cspMeta);
+      } catch(e) {}
+    }
+
+    try {
+      const origOpen = window.open;
+      window.open = function(url, target, features) {
+        if (window._blockPopups) {
+          console.warn('[Cinema Popup Shield] Blocked ad/redirect popup to:', url);
+          return null;
+        }
+        return origOpen.call(window, url, target, features);
+      };
+    } catch(e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --primary-dark: #4f46e5;
+      --primary-glow: rgba(99, 102, 241, 0.4);
+      --accent: #f472b6;
+      --accent-glow: rgba(244, 114, 182, 0.3);
+      --bg: #0a0a0f;
+      --bg-elevated: #12121a;
+      --bg-card: #1a1a25;
+      --bg-hover: #252535;
+      --text: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: #2a2a3c;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gradient-1: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+      --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--primary) var(--bg-elevated); }
+    *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.4;
+      background: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(244, 114, 182, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(99, 102, 241, 0.1) 0px, transparent 50%);
+      animation: meshMove 20s ease-in-out infinite;
+    }
+
+    @keyframes meshMove {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.1); }
+      66% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-elevated); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%); border-radius: 4px; }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 0 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      background: rgba(10, 10, 15, 0.7);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled { background: rgba(10, 10, 15, 0.9); }
+
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo::before {
+      content: '◆';
+      font-size: 24px;
+      -webkit-text-fill-color: var(--primary);
+      filter: drop-shadow(0 0 10px var(--primary-glow));
+    }
+
+    .nav-center { display: flex; gap: 32px; }
+    .nav-link { color: var(--text-secondary); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; position: relative; padding: 8px 0; }
+    .nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--gradient-1); transition: width 0.3s ease; border-radius: 2px; }
+    .nav-link:hover, .nav-link.active { color: var(--text); }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+    .nav-right { display: flex; gap: 16px; align-items: center; }
+
+    .search-box { position: relative; }
+    .search-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 40px 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      width: 280px;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+    .search-input:focus { outline: none; border-color: var(--primary); background: rgba(255, 255, 255, 0.08); }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-icon { position: absolute; right: 14px; width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .icon-btn:hover { background: rgba(99, 102, 241, 0.1); border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+
+    .hero {
+      margin-top: 72px;
+      height: 70vh;
+      min-height: 600px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0 4%;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: 
+        linear-gradient(to bottom, transparent 0%, var(--bg) 100%),
+        linear-gradient(to right, rgba(10,10,15,0.95) 0%, rgba(10,10,15,0.4) 50%, transparent 100%),
+        url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1920') center/cover;
+      z-index: -1;
+    }
+
+    .hero-content { max-width: 650px; z-index: 2; animation: fadeUp 1s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); } 50% { opacity: 0.8; box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); } }
+
+    .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700; line-height: 1.1; margin-bottom: 20px; }
+    .hero-title span { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-description { font-size: 1.125rem; color: var(--text-secondary); margin-bottom: 32px; max-width: 500px; }
+    .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 14px 32px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: var(--gradient-1);
+      color: white;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--primary); transform: translateY(-3px); }
+
+    .categories-section { padding: 0 4%; margin-top: -40px; position: relative; z-index: 10; }
+    .categories-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 20px 0; scrollbar-width: none; }
+    .categories-scroll::-webkit-scrollbar { display: none; }
+
+    .category-pill {
+      flex-shrink: 0;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+    .category-pill:hover { background: rgba(99, 102, 241, 0.1); border-color: var(--primary); color: var(--text); transform: translateY(-2px); }
+    .category-pill.active { background: var(--gradient-1); border-color: transparent; color: white; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+
+    .content { padding: 40px 4%; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+    .section-title::before { content: ''; width: 4px; height: 24px; background: var(--gradient-1); border-radius: 2px; }
+    .see-all { color: var(--text-muted); font-size: 14px; font-weight: 500; cursor: pointer; transition: color 0.2s; }
+    .see-all:hover { color: var(--primary-light); }
+
+    .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+    .movie-card {
+      position: relative;
+      background: var(--bg-card);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      aspect-ratio: 2/3;
+      border: 1px solid var(--border);
+    }
+    .movie-card:hover { transform: translateY(-8px) scale(1.02); border-color: rgba(99, 102, 241, 0.3); box-shadow: var(--shadow-glow); }
+    .movie-card::after {
+      content: '▶';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      color: white;
+      background: rgba(0,0,0,0.3);
+      opacity: 0;
+      transition: all 0.3s;
+      backdrop-filter: blur(2px);
+    }
+    .movie-card:hover::after { opacity: 1; }
+    .movie-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+    .movie-card:hover img { transform: scale(1.1); }
+
+    .movie-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 16px 16px;
+      background: linear-gradient(transparent, rgba(10,10,15,0.95));
+    }
+    .movie-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .movie-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+    .rating { display: flex; align-items: center; gap: 4px; color: var(--warning); font-weight: 600; }
+
+    .movie-card::after { pointer-events: none; }
+    .watchlist-card-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 10, 18, 0.78);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .watchlist-card-btn:hover { background: var(--primary); border-color: var(--primary-light); transform: scale(1.05); }
+    .watchlist-card-btn.saved { background: var(--primary); border-color: rgba(255,255,255,0.45); color: #fff; }
+    .nav-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.25);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-hover) 50%, var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 16px;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .modal-overlay.show { display: flex; opacity: 1; }
+
+    .modal-container {
+      width: 95%;
+      max-width: 1400px;
+      height: 90vh;
+      background: var(--bg-elevated);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+      transform: scale(0.95);
+      transition: transform 0.4s ease;
+    }
+    .modal-overlay.show .modal-container { transform: scale(1); }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title-section { display: flex; align-items: center; gap: 16px; }
+    .modal-poster { width: 50px; height: 75px; border-radius: 8px; object-fit: cover; border: 2px solid var(--border); }
+    .modal-title-wrap h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
+    .modal-title-wrap span { font-size: 13px; color: var(--text-muted); }
+
+    .unblock-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+    }
+    .unblock-indicator.secure { background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.3); color: var(--primary-light); }
+
+    .modal-body { flex: 1; display: flex; overflow: hidden; }
+
+    .video-area {
+      flex: 1;
+      background: #000;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .video-frame-wrap {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #videoFrame { width: 100%; height: 100%; border: none; }
+
+    .video-placeholder {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 3px solid rgba(99, 102, 241, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sidebar {
+      width: 380px;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .sidebar-section { padding: 24px; border-bottom: 1px solid var(--border); }
+    .sidebar-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 16px; font-weight: 700; }
+
+    /* NEW: Skip Options Styling */
+    .skip-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skip-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .skip-toggle:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--primary);
+    }
+
+    .skip-toggle.active {
+      background: rgba(99, 102, 241, 0.1);
+      border-color: var(--primary);
+    }
+
+    .skip-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .skip-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .skip-badge {
+      font-size: 9px;
+      padding: 2px 6px;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .skip-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .toggle-switch {
+      width: 44px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: all 0.2s;
+    }
+
+    .skip-toggle.active .toggle-switch {
+      background: var(--primary);
+    }
+
+    .skip-toggle.active .toggle-switch::after {
+      left: 22px;
+    }
+
+    .method-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .method-tab {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .method-tab:hover { border-color: var(--primary); color: var(--text); }
+    .method-tab.active { background: rgba(99, 102, 241, 0.15); border-color: var(--primary); color: var(--primary-light); }
+    .method-tab.active::before { content: '✓ '; }
+
+    .server-grid { display: flex; flex-direction: column; gap: 8px; }
+    .server-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .server-btn:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--primary); transform: translateX(4px); }
+    .server-btn.active { background: rgba(99, 102, 241, 0.1); border-color: var(--primary); border-left: 3px solid var(--primary); }
+
+    .server-info { display: flex; flex-direction: column; gap: 4px; }
+    .server-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .server-quality { font-size: 11px; color: var(--text-muted); }
+    .server-ping { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+    .server-ping.medium { background: var(--warning); }
+    .server-ping.slow { background: var(--danger); }
+
+    .tv-controls { display: flex; flex-direction: column; gap: 12px; }
+    .select-styled {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+    }
+    .select-styled:focus { outline: none; border-color: var(--primary); }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.2s;
+    }
+    .close-btn:hover { background: rgba(239, 68, 68, 0.1); border-color: var(--danger); color: var(--danger); transform: rotate(90deg); }
+
+    .disclaimer-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .disclaimer-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .disclaimer-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      max-width: 520px;
+      text-align: center;
+      box-shadow: var(--shadow-glow);
+      position: relative;
+      overflow: hidden;
+      transform: scale(1);
+      transition: transform 0.3s ease;
+    }
+
+    .disclaimer-overlay.hidden .disclaimer-card {
+      transform: scale(0.95);
+    }
+
+    .disclaimer-card::before { content: ''; position: absolute; inset: 0; background: var(--gradient-1); opacity: 0.1; z-index: 0; }
+    .disclaimer-content { position: relative; z-index: 1; }
+
+    .disclaimer-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 24px;
+    }
+
+    .disclaimer-text { color: var(--text-secondary); line-height: 1.8; margin-bottom: 32px; font-size: 15px; }
+    .disclaimer-features { display: flex; justify-content: center; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .disclaimer-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--gradient-1);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: inherit;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .disclaimer-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+    }
+
+    .disclaimer-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2);
+    }
+
+    .error-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      text-align: center;
+      padding: 40px;
+    }
+    .error-screen.show { display: flex; }
+    .error-icon { width: 60px; height: 60px; background: var(--danger); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    .error-text { font-size: 18px; font-weight: 600; max-width: 400px; }
+    .error-subtext { font-size: 14px; color: var(--text-muted); }
+    .retry-btn { background: var(--primary); color: white; border: none; padding: 12px 32px; border-radius: 6px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .retry-btn:hover { background: var(--primary-dark); }
+
+    /* Player Quick-Switch & Cisco Umbrella Bypass Bar */
+    .player-quickbar {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0d0d14;
+      border-bottom: 1px solid var(--border);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .player-quickbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(12, 12, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .quick-pill:hover {
+      border-color: var(--primary-light);
+      background: rgba(99, 102, 241, 0.25);
+      transform: translateY(-1px);
+    }
+    .quick-pill.primary {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(168, 85, 247, 0.92));
+      border-color: rgba(192, 132, 252, 0.5);
+    }
+    .quick-pill.status {
+      cursor: default;
+      font-weight: 500;
+    }
+    .quick-pill.status:hover {
+      transform: none;
+      background: rgba(12, 12, 20, 0.88);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .health-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .health-dot.ok { background: var(--success); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+    .health-dot.blocked { background: var(--danger); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
+
+    .block-alert-banner {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(92%, 680px);
+      background: rgba(18, 12, 24, 0.95);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .block-alert-banner.show { display: flex; }
+    .block-alert-copy { font-size: 12px; color: #e2e8f0; line-height: 1.45; flex: 1; min-width: 220px; }
+    .block-alert-copy strong { color: #fca5a5; display: block; font-size: 13px; margin-bottom: 2px; }
+
+    .filter-help-panel {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(10, 10, 16, 0.96);
+      backdrop-filter: blur(16px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .filter-help-panel.show { display: flex; }
+    .filter-help-card {
+      width: min(100%, 540px);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+    }
+    .filter-help-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+    .filter-help-card p, .filter-help-card li {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .filter-help-card ul { margin: 12px 0 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+    .custom-mirror-row { display: flex; gap: 8px; margin-top: 10px; }
+    .custom-mirror-input {
+      flex: 1;
+      padding: 9px 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .custom-mirror-input:focus { outline: none; border-color: var(--primary); }
+
+    .server-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .server-mini-action {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .server-mini-action:hover, .server-mini-action.active {
+      border-color: var(--primary);
+      background: rgba(99,102,241,0.18);
+      color: #fff;
+    }
+    .server-btn.is-blocked {
+      opacity: 0.58;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .server-btn.is-reachable {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .server-status-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+    .server-status-tag.ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .server-status-tag.blocked { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .server-status-tag.checking { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+
+    /* Mini Player Styling */
+    .mini-player {
+      position: fixed;
+      top: 84px;
+      left: 24px;
+      width: 340px;
+      aspect-ratio: 16/9;
+      background: rgba(15, 15, 25, 0.7);
+      backdrop-filter: blur(25px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6), 0 0 30px rgba(99, 102, 241, 0.15);
+      z-index: 10000;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      animation: miniGlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes miniGlideIn {
+      from { transform: translate(-50vw, -50vh) scale(1.5); opacity: 0; filter: blur(20px); }
+      to { transform: translate(0, 0) scale(1); opacity: 1; filter: blur(0); }
+    }
+    .mini-player:hover { border-color: var(--primary); box-shadow: 0 40px 80px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.3); }
+    .mini-player.show { display: flex; position: fixed; }
+    .mini-player-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      padding: 10px 14px;
+      background: linear-gradient(to bottom, rgba(10, 10, 20, 0.92), rgba(10, 10, 20, 0.55) 70%, transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+      user-select: none;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .mini-player:hover .mini-player-header,
+    .mini-player:focus-within .mini-player-header,
+    .mini-player.controls-visible .mini-player-header {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .mini-player-title { font-size: 10px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; text-transform: uppercase; letter-spacing: 1.5px; }
+    .mini-player-controls { display: flex; gap: 6px; }
+    .mini-btn { 
+      width: 26px; 
+      height: 26px; 
+      border-radius: 8px; 
+      background: rgba(255, 255, 255, 0.05); 
+      border: 1px solid rgba(255, 255, 255, 0.1); 
+      color: white; 
+      cursor: pointer; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-size: 12px; 
+      transition: all 0.2s; 
+    }
+    .mini-btn:hover { background: var(--primary); border-color: var(--primary-light); transform: scale(1.1); box-shadow: 0 0 10px var(--primary-glow); }
+    .mini-btn.close:hover { background: var(--danger); border-color: #fca5a5; }
+
+    .paused-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--danger);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: badgePulse 2s infinite;
+    }
+    @keyframes badgePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.8; transform: scale(0.95); } }
+    .continue-card { border-color: var(--primary) !important; box-shadow: 0 0 25px rgba(99, 102, 241, 0.3) !important; }
+
+    @media (max-width: 1024px) { .sidebar { width: 320px; } .movie-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+    @media (max-width: 768px) {
+      .navbar { padding: 0 16px; height: 64px; }
+      .nav-center { display: none; }
+      .search-input { width: 200px; }
+      .hero { min-height: 500px; }
+      .modal-container { width: 100%; height: 100%; border-radius: 0; }
+      .modal-body { flex-direction: column; }
+      .sidebar { width: 100%; height: 40%; border-left: none; border-top: 1px solid var(--border); }
+      .movie-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .disclaimer-card { padding: 32px 24px; margin: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-mesh"></div>
+
+  <!-- Disclaimer -->
+  <div class="disclaimer-overlay" id="disclaimerOverlay">
+    <div class="disclaimer-card">
+      <div class="disclaimer-content">
+        <div class="disclaimer-logo">Galaxy Movies</div>
+        <p class="disclaimer-text">
+          Welcome to the next generation of streaming. 
+          <br><br>
+          Built with advanced unblock technology to ensure uninterrupted entertainment anywhere.
+        </p>
+        <div class="disclaimer-features">
+          <div class="feature-pill">🔒 Unblock Tech</div>
+          <div class="feature-pill">⚡ 45+ Servers</div>
+          <div class="feature-pill">🎬 4K Ready</div>
+        </div>
+        <button class="disclaimer-btn" id="agreeBtn">Enter Experience</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="logo">Galaxy Movies</div>
+    <div class="nav-center">
+      <a class="nav-link active" data-view="home">Home</a>
+      <a class="nav-link" data-view="movies">Movies</a>
+      <a class="nav-link" data-view="tv">TV Shows</a>
+      <a class="nav-link" data-view="mylist">My List <span class="nav-count-badge" id="myListCount">0</span></a>
+    </div>
+    <div class="nav-right">
+      <div class="search-box">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search movies, shows..."/>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+      </div>
+      <button class="icon-btn" id="filterBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Now Streaming</div>
+      <h1 class="hero-title">Unlimited <span>Entertainment</span></h1>
+      <p class="hero-description">
+        Stream thousands of movies and TV shows in stunning quality. 
+        Our smart unblock system ensures you never miss a moment.
+      </p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" id="browseBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          Start Watching
+        </button>
+        <button class="btn btn-secondary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          How It Works
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="categories-section">
+    <div class="categories-scroll" id="categoryScroll">
+      <div class="category-pill active" data-cat="all">All Content</div>
+      <div class="category-pill" data-cat="28">🔥 Action</div>
+      <div class="category-pill" data-cat="35">😂 Comedy</div>
+      <div class="category-pill" data-cat="18">🎭 Drama</div>
+      <div class="category-pill" data-cat="27">👻 Horror</div>
+      <div class="category-pill" data-cat="878">🚀 Sci-Fi</div>
+      <div class="category-pill" data-cat="10749">💕 Romance</div>
+      <div class="category-pill" data-cat="16">✨ Animation</div>
+      <div class="category-pill" data-cat="80">🔍 Crime</div>
+      <div class="category-pill" data-cat="14">🐉 Fantasy</div>
+      <div class="category-pill" data-cat="9648">🧩 Mystery</div>
+      <div class="category-pill" data-cat="10752">⚔️ War</div>
+      <div class="category-pill" data-cat="37">🤠 Western</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <div id="continueWatchingSection" style="display: none; margin-bottom: 40px;">
+      <div class="section-header">
+        <h2 class="section-title">Continue Watching</h2>
+      </div>
+      <div class="movie-grid" id="continueGrid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 250px));"></div>
+    </div>
+
+    <div id="watchLaterSection" style="display: none; margin-bottom: 40px;">
+      <div class="section-header">
+        <h2 class="section-title">Watch Later</h2>
+        <span class="see-all" onclick="switchNavView('mylist')">Open My List →</span>
+      </div>
+      <div class="movie-grid" id="watchLaterGrid" style="grid-template-columns: repeat(auto-fill, minmax(170px, 220px));"></div>
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title" id="sectionTitle">Trending Now</h2>
+      <span class="see-all">See all →</span>
+    </div>
+    <div class="movie-grid" id="movieGrid">
+      <div class="skeleton" style="aspect-ratio: 2/3;"></div>
+      <div class="skeleton" style="aspect-ratio: 2/3;"></div>
+      <div class="skeleton" style="aspect-ratio: 2/3;"></div>
+      <div class="skeleton" style="aspect-ratio: 2/3;"></div>
+      <div class="skeleton" style="aspect-ratio: 2/3;"></div>
+      <div class="skeleton" style="aspect-ratio: 2/3;"></div>
+    </div>
+  </div>
+
+  <!-- Video Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title-section">
+          <img class="modal-poster" id="modalPoster" src="" alt="">
+          <div class="modal-title-wrap">
+            <h2 id="modalTitle">Loading...</h2>
+            <span id="modalMeta">2024 • Movie</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <div class="unblock-indicator secure" id="unblockIndicator">
+            <span>🔒</span> Secure Stream
+          </div>
+          <button class="quick-pill" id="modalWatchlistBtn" type="button" onclick="toggleCurrentModalWatchlist()">+ Watch Later</button>
+          <button class="icon-btn" onclick="toggleMiniPlayer()" title="Mini Player" style="width: 36px; height: 36px; border-radius: 50%;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><rect x="13" y="13" width="5" height="5" rx="1" ry="1"/></svg>
+          </button>
+          <button class="btn btn-danger" id="closeModal" style="padding: 8px 20px; font-size: 13px; height: 40px; background: var(--danger); color: white; border: none; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            Exit
+          </button>
+        </div>
+      </div>
+      
+      <div class="modal-body">
+        <div class="video-area">
+          <div class="player-quickbar">
+            <div class="player-quickbar-group">
+              <div class="quick-pill status" id="activeServerPill">
+                <span class="health-dot" id="activeServerDot"></span>
+                <span id="activeServerLabel">Server: Auto</span>
+              </div>
+              <button class="quick-pill primary" id="autoFindBtn" type="button" onclick="autoFindWorkingServer()">⚡ Auto-Find Working</button>
+              <button class="quick-pill" id="quickNextBtn" type="button" onclick="nextServerQuick()">⏭ Next Server</button>
+            </div>
+            <div class="player-quickbar-group">
+              <button class="quick-pill" id="trailerFallbackBtn" type="button" onclick="playOfficialTrailer()">🎬 Trailer</button>
+              <button class="quick-pill" id="filterHelpBtn" type="button" onclick="toggleFilterHelp(true)">🛡️ Blocked by Wi-Fi?</button>
+            </div>
+          </div>
+
+          <div class="video-frame-wrap">
+            <iframe id="videoFrame" credentialless allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write"></iframe>
+            
+            <div class="video-placeholder" id="videoPlaceholder">
+              <div class="spinner"></div>
+              <span id="placeholderText">Checking unblocked servers...</span>
+            </div>
+
+            <div class="block-alert-banner" id="blockAlertBanner">
+              <div class="block-alert-copy">
+                <strong id="blockAlertTitle">⚠️ Server blocked by network filter (e.g. Cisco Umbrella)</strong>
+                <span id="blockAlertBody">Your Wi-Fi blocked this streaming domain. Switch to another reachable server or watch the trailer.</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="quick-pill primary" type="button" onclick="autoFindWorkingServer(true)">⚡ Switch to Unblocked</button>
+                <button class="quick-pill" type="button" onclick="dismissBlockBanner()">Dismiss</button>
+              </div>
+            </div>
+
+            <div class="filter-help-panel" id="filterHelpPanel">
+              <div class="filter-help-card">
+                <h3>🛡️ Seeing "Cisco Umbrella" or "Doesn't support a secure connection"?</h3>
+                <p>
+                  School/work DNS filters like <strong>Cisco Umbrella</strong> block individual streaming domains (such as <code>vidfast.pro</code>) while leaving other domains unblocked.
+                </p>
+                <ul>
+                  <li>Click <strong>⚡ Auto-Find Working</strong> to scan all 48+ servers on your current Wi-Fi and jump to one that connects cleanly.</li>
+                  <li><strong>VixSrc (4K)</strong> is now set as the #1 primary server with <strong>Block 3P Cookies (Keep YT)</strong> enabled in the sidebar so stale cookies don&apos;t break embeds.</li>
+                  <li>If an embed still stalls on Chrome, clearing site cookies (except YouTube/Google) and clicking <strong>⚡ Auto-Find Working</strong> usually fixes it right away.</li>
+                  <li>Or click <strong>🎬 Trailer</strong> / paste a custom working mirror below:</li>
+                </ul>
+                <div class="custom-mirror-row">
+                  <input type="url" class="custom-mirror-input" id="customMirrorInput" placeholder="https://working-mirror.example (base URL)" />
+                  <button class="quick-pill primary" type="button" onclick="loadCustomMirror()">Load Mirror</button>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+                  <button class="quick-pill" type="button" onclick="scanAllServers(true)">🔍 Re-Scan All Servers</button>
+                  <button class="quick-pill primary" type="button" onclick="toggleFilterHelp(false)">Done</button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="error-screen" id="errorScreen">
+              <div class="error-icon">⚠️</div>
+              <div class="error-text" id="errorText">Video blocked by network</div>
+              <div class="error-subtext" id="errorSubtext">Attempting automatic fallback...</div>
+              <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                <button class="retry-btn" id="retryBtn">🔄 Try Same Server</button>
+                <button class="retry-btn" id="nextServerBtn" style="background: var(--success);">⏭️ Try Next Server</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="sidebar">
+          <div class="sidebar-section">
+            <div class="sidebar-title">Unblock Method</div>
+            <div class="method-tabs" id="methodTabs">
+              <div class="method-tab active" data-method="direct">Direct (Best)</div>
+              <div class="method-tab" data-method="aboutblank">about:blank</div>
+              <div class="method-tab" data-method="datauri">Data URI</div>
+              <div class="method-tab" data-method="blob">Blob URL</div>
+            </div>
+          </div>
+
+          <!-- Popup & Anti-Ad Shield -->
+          <div class="sidebar-section">
+            <div class="sidebar-title">Ad & Popup Shield <span id="shieldStatusBadge" style="color: var(--success); font-size: 10px;">[ACTIVE]</span></div>
+            <div class="skip-toggle active" id="popupShieldToggle" onclick="togglePopupShield()">
+              <div class="skip-info">
+                <div class="skip-label">
+                  Block Ad Popups
+                  <span class="skip-badge" style="background: rgba(34, 197, 94, 0.2); color: var(--success);">Protected</span>
+                </div>
+                <div class="skip-desc">Blocks popup windows without breaking video players</div>
+              </div>
+              <div class="toggle-switch"></div>
+            </div>
+            <div class="skip-toggle active" id="cookieShieldToggle" onclick="toggleThirdPartyCookieBlock()" style="margin-top: 8px;">
+              <div class="skip-info">
+                <div class="skip-label">
+                  Block 3P Cookies
+                  <span class="skip-badge" style="background: rgba(34, 197, 94, 0.2); color: var(--success);">Keep YT</span>
+                </div>
+                <div class="skip-desc">Isolates embed cookies (allows YouTube)</div>
+              </div>
+              <div class="toggle-switch"></div>
+            </div>
+            <div class="skip-toggle" id="strictSandboxToggle" onclick="toggleStrictSandbox()" style="margin-top: 8px;">
+              <div class="skip-info">
+                <div class="skip-label">
+                  Strict Iframe Sandbox
+                  <span class="skip-badge">Optional</span>
+                </div>
+                <div class="skip-desc">Extra lock (turn OFF if player refuses to play)</div>
+              </div>
+              <div class="toggle-switch"></div>
+            </div>
+          </div>
+
+          <!-- NEW: Skip Options Section for TV Shows -->
+          <div class="sidebar-section" id="tvSkipSection" style="display: none;">
+            <div class="sidebar-title">Skip Options <span style="color: var(--warning); font-size: 10px;">[TESTING ONLY - Won't Work Sometimes]</span></div>
+            <div class="skip-options">
+              <div class="skip-toggle" id="skipIntroToggle" onclick="toggleSkip('intro')">
+                <div class="skip-info">
+                  <div class="skip-label">
+                    Skip Intro
+                    <span class="skip-badge">Beta</span>
+                  </div>
+                  <div class="skip-desc">Skip opening credits (Anime/TV)</div>
+                </div>
+                <div class="toggle-switch"></div>
+              </div>
+              <div class="skip-toggle" id="skipOutroToggle" onclick="toggleSkip('outro')">
+                <div class="skip-info">
+                  <div class="skip-label">
+                    Skip Outro
+                    <span class="skip-badge">Beta</span>
+                  </div>
+                  <div class="skip-desc">Skip ending credits (Anime/TV)</div>
+                </div>
+                <div class="toggle-switch"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NEW: Skip Options Section for Movies -->
+          <div class="sidebar-section" id="movieSkipSection" style="display: none;">
+            <div class="sidebar-title">Skip Options <span style="color: var(--warning); font-size: 10px;">[TESTING ONLY - Won't Work Sometimes]</span></div>
+            <div class="skip-options">
+              <div class="skip-toggle" id="skipCreditsToggle" onclick="toggleSkip('credits')">
+                <div class="skip-info">
+                  <div class="skip-label">
+                    Skip Credits
+                    <span class="skip-badge">Beta</span>
+                  </div>
+                  <div class="skip-desc">Skip end credits (Movies)</div>
+                </div>
+                <div class="toggle-switch"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-section" id="tvSection" style="display: none;">
+            <div class="sidebar-title">Episode Selection</div>
+            <div class="tv-controls">
+              <select class="select-styled" id="seasonSelect">
+                <option>Season 1</option>
+              </select>
+              <select class="select-styled" id="episodeSelect">
+                <option>Episode 1</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-title">Video Sources (48+)</div>
+            <div class="server-toolbar">
+              <button class="server-mini-action" id="scanServersBtn" type="button" onclick="scanAllServers(true)">🔍 Scan Wi-Fi</button>
+              <button class="server-mini-action" id="reachableFilterBtn" type="button" onclick="toggleReachableOnly()">Reachable Only</button>
+            </div>
+            <div class="server-grid" id="serverGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini Player Container -->
+  <div class="mini-player" id="miniPlayer">
+    <div class="mini-player-header" id="miniPlayerHeader">
+      <span class="mini-player-title" id="miniTitle">Galaxy Movies Mini</span>
+      <div class="mini-player-controls">
+        <button class="mini-btn" onclick="toggleFullscreenMini()" title="Toggle Fullscreen">⛶</button>
+        <button class="mini-btn" onclick="nextServerFromMini()" title="Next Server">⏭</button>
+        <button class="mini-btn" onclick="restoreFromMini()" title="Restore Content">⤴</button>
+        <button class="mini-btn close" onclick="closeMiniPlayer()" title="Close Player">×</button>
+      </div>
+    </div>
+    <div style="flex: 1; background: #000;" id="miniVideoContainer"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // GLOBAL FUNCTIONS (Must be defined before DOMContentLoaded)
+    // ==========================================
+    
+    function enterExperience() {
+      console.log('Enter Experience clicked');
+      
+      const overlay = document.getElementById('disclaimerOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        
+        setTimeout(() => {
+          if (typeof loadContent === 'function') {
+            loadContent('all');
+          }
+        }, 300);
+      }
+    }
+
+    // NEW: Skip toggle function
+    function toggleSkip(type) {
+      const toggle = document.getElementById(type === 'intro' ? 'skipIntroToggle' : 
+                                           type === 'outro' ? 'skipOutroToggle' : 
+                                           'skipCreditsToggle');
+      
+      if (toggle) {
+        toggle.classList.toggle('active');
+        const isActive = toggle.classList.contains('active');
+        
+        // Store preference
+        localStorage.setItem(`skip_${type}`, isActive);
+        
+        console.log(`Skip ${type}: ${isActive ? 'ON' : 'OFF'}`);
+        
+        // Note: Actual skipping requires server-side support or video analysis
+        // This is a UI placeholder for future implementation
+      }
+    }
+
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+    
+    const CONFIG = {
+      API_KEY: '3a73619bbb8fc6d47742d1b5b2b707b5',
+      BASE_URL: 'https://api.themoviedb.org/3',
+      IMG_URL: 'https://image.tmdb.org/t/p/w500',
+      // Direct mode avoids opaque blob/data origin blocks on streaming embeds
+      DEFAULT_METHOD: 'direct',
+      CURRENT_CATEGORY: 'all',
+      MAX_RETRIES: 3,
+      RETRY_DELAY: 2000,
+      LOAD_TIMEOUT: 10000
+    };
+
+    // ==========================================
+    // UNBLOCK ENGINE
+    // ==========================================
+    
+    const UnblockEngine = {
+      currentMethod: CONFIG.DEFAULT_METHOD,
+      retryCount: 0,
+      lastLoadTime: 0,
+      isLoading: false,
+      timer: null,
+
+      startLoadTimer() {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+          const placeholder = document.getElementById('videoPlaceholder');
+          if (placeholder) placeholder.style.display = 'none';
+        }, CONFIG.LOAD_TIMEOUT);
+      },
+
+      handleLoadFailure(msg) {
+        this.isLoading = false;
+        this.showError(msg);
+      },
+      
+      methods: {
+        direct(url) {
+          const frame = document.getElementById('videoFrame');
+          frame.src = 'about:blank';
+          if (isVixSrcUrl(url)) {
+            frame.removeAttribute('referrerpolicy');
+          } else {
+            frame.setAttribute('referrerpolicy', 'no-referrer');
+          }
+          if (window._blockThirdPartyCookies && !isYouTubeUrl(url)) {
+            frame.setAttribute('credentialless', '');
+          } else {
+            frame.removeAttribute('credentialless');
+          }
+          if (window._strictSandbox) {
+            frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
+          } else {
+            frame.removeAttribute('sandbox');
+          }
+          setTimeout(() => { 
+            frame.src = url; 
+            UnblockEngine.startLoadTimer(); 
+          }, 50);
+          return true;
+        },
+
+        aboutblank(url) {
+          const frame = document.getElementById('videoFrame');
+          frame.removeAttribute('sandbox');
+          frame.removeAttribute('credentialless');
+          if (isVixSrcUrl(url)) {
+            frame.removeAttribute('referrerpolicy');
+          } else {
+            frame.setAttribute('referrerpolicy', 'no-referrer');
+          }
+          frame.src = 'about:blank';
+          const sbox = window._strictSandbox ? 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"' : '';
+          const credAttr = (window._blockThirdPartyCookies && !isYouTubeUrl(url)) ? 'credentialless' : '';
+          const refAttr = isVixSrcUrl(url) ? '' : 'referrerpolicy="no-referrer"';
+          const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;}iframe{width:100%;height:100%;border:none;}</style></head>
+<body><iframe src="${url}" ${sbox} ${credAttr} ${refAttr} allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write"></iframe></body></html>`;
+          
+          setTimeout(() => {
+            try {
+              frame.contentDocument.open();
+              frame.contentDocument.write(html);
+              frame.contentDocument.close();
+              UnblockEngine.startLoadTimer();
+            } catch(e) {
+              console.error('about:blank write failed:', e);
+              UnblockEngine.handleLoadFailure('Stream blocked');
+            }
+          }, 100);
+          return true;
+        },
+
+        datauri(url) {
+          const frame = document.getElementById('videoFrame');
+          frame.removeAttribute('sandbox');
+          frame.removeAttribute('credentialless');
+          if (isVixSrcUrl(url)) {
+            frame.removeAttribute('referrerpolicy');
+          } else {
+            frame.setAttribute('referrerpolicy', 'no-referrer');
+          }
+          const sbox = window._strictSandbox ? 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"' : '';
+          const credAttr = (window._blockThirdPartyCookies && !isYouTubeUrl(url)) ? 'credentialless' : '';
+          const refAttr = isVixSrcUrl(url) ? '' : 'referrerpolicy="no-referrer"';
+          const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;}iframe{width:100%;height:100%;border:none;}</style></head>
+<body><iframe src="${url}" ${sbox} ${credAttr} ${refAttr} allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write"></iframe></body></html>`;
+          
+          const base64 = btoa(unescape(encodeURIComponent(html)));
+          frame.src = `data:text/html;base64,${base64}`;
+          UnblockEngine.startLoadTimer();
+          return true;
+        },
+
+        blob(url) {
+          const frame = document.getElementById('videoFrame');
+          frame.removeAttribute('sandbox');
+          frame.removeAttribute('credentialless');
+          if (isVixSrcUrl(url)) {
+            frame.removeAttribute('referrerpolicy');
+          } else {
+            frame.setAttribute('referrerpolicy', 'no-referrer');
+          }
+          const sbox = window._strictSandbox ? 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"' : '';
+          const credAttr = (window._blockThirdPartyCookies && !isYouTubeUrl(url)) ? 'credentialless' : '';
+          const refAttr = isVixSrcUrl(url) ? '' : 'referrerpolicy="no-referrer"';
+          const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;}iframe{width:100%;height:100%;border:none;}</style></head>
+<body><iframe src="${url}" ${sbox} ${credAttr} ${refAttr} allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write"></iframe></body></html>`;
+          
+          if (frame._currentBlob) {
+            URL.revokeObjectURL(frame._currentBlob);
+          }
+          
+          const blob = new Blob([html], { type: 'text/html' });
+          const blobUrl = URL.createObjectURL(blob);
+          frame._currentBlob = blobUrl;
+          frame.src = blobUrl;
+          UnblockEngine.startLoadTimer();
+          return true;
+        }
+      },
+
+      load(url, method = this.currentMethod) {
+        const now = Date.now();
+        if (now - this.lastLoadTime < 150) {
+          return false;
+        }
+
+        this.lastLoadTime = now;
+        this.isLoading = true;
+        this.currentMethod = method;
+
+        const fn = this.methods[method];
+        if (fn) {
+          fn(url);
+          this.updateUI(method);
+          return true;
+        }
+        return false;
+      },
+
+      
+
+      
+
+      updateUI(method) {
+        document.querySelectorAll('.method-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.method === method);
+        });
+        
+        const indicator = document.getElementById('unblockIndicator');
+        const isSecure = method === 'blob' || method === 'datauri';
+        indicator.className = `unblock-indicator ${isSecure ? 'secure' : ''}`;
+        indicator.innerHTML = isSecure ? 
+          '<span>🔒</span> Secure Stream' : 
+          '<span>⚡</span> Fast Stream';
+      },
+
+      showError(msg) {
+        const errorScreen = document.getElementById('errorScreen');
+        const errorText = document.getElementById('errorText');
+        errorText.textContent = msg;
+        errorScreen.classList.add('show');
+      },
+
+      hideError() {
+        document.getElementById('errorScreen').classList.remove('show');
+      }
+    };
+
+    // ==========================================
+    // VIDEO SOURCES - Priority-ordered active TMDB streaming servers
+    // ==========================================
+    
+    const VideoSources = [
+      {
+        name: 'VixSrc (4K)',
+        url: 'https://vixsrc.to/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 2,
+        note: 'Primary Clean Adaptive Player'
+      },
+      {
+        name: 'VSEmbed (.ru)',
+        url: 'https://vsembed.ru/embed/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Fast TV, Anime & Movie Player'
+      },
+      {
+        name: 'VidSrc-Embed (.ru)',
+        url: 'https://vidsrc-embed.ru/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Reliable Multi-Season Mirror'
+      },
+      {
+        name: 'EmbedWave',
+        url: 'https://embedwave.cc/embed/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Clean Multi-Server & Anime'
+      },
+      {
+        name: 'VidSrc CC v2',
+        url: 'https://vidsrc.cc/v2/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Popular Reliable Embed'
+      },
+      {
+        name: 'VidSrc CC v3',
+        url: 'https://vidsrc.cc/v3/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Newest VidSrc v3 Engine'
+      },
+      {
+        name: 'CineSrc',
+        url: 'https://cinesrc.st/embed/${t}/${id}${sesq}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'High-Speed Series & Anime'
+      },
+      {
+        name: 'Embed.su',
+        url: 'https://embed.su/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Ultra Clean HTML5'
+      },
+      {
+        name: 'AutoEmbed (.me)',
+        url: 'https://autoembed.me/${t}/tmdb/${id}${sed}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Auto-Switching Sources'
+      },
+      {
+        name: 'VidPrime',
+        url: 'https://vidprime.top/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Fast Backup Node'
+      },
+      {
+        name: 'Viduki',
+        url: 'https://www.viduki.net/1/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        tvPriority: 1,
+        note: 'Multi-Source Streamer'
+      },
+      {
+        name: 'VidLink Pro (4K)',
+        url: 'https://vidlink.pro/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'Top Clean 4K Player'
+      },
+      {
+        name: 'Videasy (Multi)',
+        url: 'https://player.videasy.net/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'Fast Multi-Server & Anime'
+      },
+      {
+        name: 'VidFast Pro',
+        url: 'https://vidfast.pro/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'High Speed HD/4K'
+      },
+      {
+        name: 'VidFast Mirror (.vc)',
+        url: 'https://vidfast.vc/embed/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'VidFast Backup Domain'
+      },
+      {
+        name: 'VidRock',
+        url: 'https://vidrock.net/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'Clean Adaptive Stream'
+      },
+      {
+        name: '111Movies',
+        url: 'https://111movies.com/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'Fast Backup Node'
+      },
+      {
+        name: 'VidPlus',
+        url: 'https://player.vidplus.to/embed/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'Fast 4K Streamer'
+      },
+      {
+        name: 'VidZee',
+        url: 'https://player.vidzee.wtf/embed/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'Multi-Audio & Subtitles'
+      },
+      {
+        name: 'RiveStream',
+        url: 'https://rivestream.org/embed?type=${t}&id=${id}${sea}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 1,
+        note: 'Clean High-Speed Player'
+      },
+      {
+        name: 'RiveStream Live',
+        url: 'https://rivestream.live/embed?type=${t}&id=${id}${sea}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 1,
+        note: 'RiveStream Mirror'
+      },
+      {
+        name: 'SmashyStream',
+        url: 'https://embed.smashystream.com/playere.php?tmdb=${id}${ses}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 1,
+        note: 'Multi-Server Embed'
+      },
+      {
+        name: 'Mapple TV',
+        url: 'https://mapple.tv/watch/${t}/${id}${sed}',
+        quality: '4K',
+        speed: 'fast',
+        priority: 1,
+        note: 'Clean 4K Player'
+      },
+      {
+        name: 'VidSrc SU',
+        url: 'https://vidsrc.su/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 2,
+        note: 'Low-Latency Mirror'
+      },
+      {
+        name: 'VidSrc To',
+        url: 'https://vidsrc.to/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 2,
+        note: 'VidSrc To Mirror'
+      },
+      {
+        name: 'VidSrc Rip',
+        url: 'https://vidsrc.rip/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 2,
+        note: 'Fast Mirror'
+      },
+      {
+        name: 'VidSrc Me',
+        url: 'https://vidsrc.me/embed/${t}?tmdb=${id}${sea}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 2,
+        note: 'Alternative VidSrc Domain'
+      },
+      {
+        name: 'VidSrc Net',
+        url: 'https://vidsrc.net/embed/${t}?tmdb=${id}${sea}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 2,
+        note: 'VidSrc Net Mirror'
+      },
+      {
+        name: 'VidJoy',
+        url: 'https://vidjoy.pro/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 2,
+        note: 'Fast Streaming Node'
+      },
+      {
+        name: 'RGShows',
+        url: 'https://embed.rgshows.me/api/1/${t}/?id=${id}${ses}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 2,
+        note: 'Direct Stream Node'
+      },
+      {
+        name: 'CinemaOS',
+        url: 'https://cinemaos.tech/player/${id}',
+        quality: 'HD',
+        speed: 'fast',
+        priority: 2,
+        type: 'movie',
+        note: 'CinemaOS Movie Player'
+      },
+      {
+        name: 'MoviesAPI',
+        url: 'https://moviesapi.club/${t}/${id}${sed}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 3,
+        note: 'MoviesAPI Club'
+      },
+      {
+        name: 'MultiEmbed VIP',
+        url: 'https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1${ses}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 3,
+        note: 'Direct Stream Variant'
+      },
+      {
+        name: 'SuperEmbed',
+        url: 'https://multiembed.mov/?video_id=${id}&tmdb=1${ses}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 3,
+        note: 'MultiEmbed Fallback'
+      },
+      {
+        name: '2Embed CC',
+        url: 'https://www.2embed.cc/${etv}${id}${ses}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 3,
+        note: '2Embed Official'
+      },
+      {
+        name: '2Embed Skin',
+        url: 'https://www.2embed.skin/${etv}${id}${ses}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 3,
+        note: '2Embed Skin Mirror'
+      },
+      {
+        name: '2Embed RU',
+        url: 'https://www.2embed.ru/${etv}${id}${ses}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 3,
+        note: '2Embed RU Mirror'
+      },
+      {
+        name: 'NontonGo',
+        url: 'https://www.nontongo.win/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 3,
+        note: 'Multi-host Mirror'
+      },
+      {
+        name: 'Vidora',
+        url: 'https://vidora.su/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 3,
+        note: 'Vidora Embed'
+      },
+      {
+        name: 'Smashy Stream',
+        url: 'https://player.smashy.stream/${t}/${id}${se}',
+        quality: '4K',
+        speed: 'medium',
+        priority: 4,
+        note: 'Smashy Fallback'
+      },
+      {
+        name: 'PrimeWire',
+        url: 'https://www.primewire.tf/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'medium',
+        priority: 4,
+        note: 'PrimeWire Embed'
+      },
+      {
+        name: '123Embed',
+        url: 'https://123embed.net/embed/${t}/${id}${se}',
+        quality: 'SD',
+        speed: 'slow',
+        priority: 5,
+        note: '123Movies Embed'
+      },
+      {
+        name: 'MovieKex',
+        url: 'https://moviekex.online/embed/${t}/${id}${se}',
+        quality: 'HD',
+        speed: 'slow',
+        priority: 5,
+        note: 'MovieKex Backup'
+      }
+    ];
+
+    // ==========================================
+    // STATE & DOM
+    // ==========================================
+    
+    let currentItem = null;
+    let currentServer = 0;
+    let currentFilteredSources = [];
+    let showReachableOnly = false;
+    const serverHealthCache = {}; // origin -> { status: 'ok'|'blocked'|'checking', ms: number, checkedAt: number }
+
+    const DOM = {
+      grid: document.getElementById('movieGrid'),
+      modal: document.getElementById('modalOverlay'),
+      frame: document.getElementById('videoFrame'),
+      placeholder: document.getElementById('videoPlaceholder'),
+      serverGrid: document.getElementById('serverGrid'),
+      seasonSelect: document.getElementById('seasonSelect'),
+      episodeSelect: document.getElementById('episodeSelect'),
+      tvSection: document.getElementById('tvSection'),
+      // NEW: Skip section elements
+      tvSkipSection: document.getElementById('tvSkipSection'),
+      movieSkipSection: document.getElementById('movieSkipSection')
+    };
+
+    // ==========================================
+    // NETWORK / CISCO UMBRELLA REACHABILITY PROBE
+    // ==========================================
+
+    function getSourceOrigin(source) {
+      try {
+        return new URL(source.url.replace(/\$\{[^}]+\}/g, '1')).origin;
+      } catch (e) {
+        return source.url;
+      }
+    }
+
+    async function probeServerUrl(testUrl, originKey, force = false) {
+      const cached = serverHealthCache[originKey];
+      if (!force && cached && cached.status !== 'checking' && (Date.now() - cached.checkedAt) < 120000) {
+        return cached;
+      }
+      serverHealthCache[originKey] = { status: 'checking', ms: 0, checkedAt: Date.now() };
+      const started = performance.now();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      try {
+        // Cisco Umbrella / DNS-blocked HTTPS domains fail TLS cert validation and immediately reject fetch()
+        await fetch(testUrl, {
+          mode: 'no-cors',
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        const res = { status: 'ok', ms: Math.max(1, Math.round(performance.now() - started)), checkedAt: Date.now() };
+        serverHealthCache[originKey] = res;
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        const res = { status: 'blocked', ms: 0, checkedAt: Date.now() };
+        serverHealthCache[originKey] = res;
+        return res;
+      }
+    }
+
+    function updateActiveServerPill(source, health) {
+      const label = document.getElementById('activeServerLabel');
+      const dot = document.getElementById('activeServerDot');
+      if (label && source) {
+        label.textContent = `Server: ${source.name}`;
+      }
+      if (dot) {
+        dot.className = 'health-dot ' + (health?.status === 'ok' ? 'ok' : health?.status === 'blocked' ? 'blocked' : '');
+      }
+    }
+
+    function showBlockBanner(sourceName, detailText) {
+      const banner = document.getElementById('blockAlertBanner');
+      const title = document.getElementById('blockAlertTitle');
+      const body = document.getElementById('blockAlertBody');
+      if (title) title.textContent = `⚠️ ${sourceName} is blocked or unreachable on this network`;
+      if (body && detailText) body.textContent = detailText;
+      if (banner) banner.classList.add('show');
+    }
+
+    function dismissBlockBanner() {
+      const banner = document.getElementById('blockAlertBanner');
+      if (banner) banner.classList.remove('show');
+    }
+
+    function toggleFilterHelp(forceState) {
+      const panel = document.getElementById('filterHelpPanel');
+      if (!panel) return;
+      if (typeof forceState === 'boolean') {
+        panel.classList.toggle('show', forceState);
+      } else {
+        panel.classList.toggle('show');
+      }
+    }
+
+    function refreshServerCardBadges() {
+      document.querySelectorAll('.server-btn').forEach(btn => {
+        const origin = btn.dataset.origin;
+        const health = origin ? serverHealthCache[origin] : null;
+        const tag = btn.querySelector('.server-status-tag');
+        const ping = btn.querySelector('.server-ping');
+        btn.classList.remove('is-blocked', 'is-reachable');
+        if (!health) return;
+        if (health.status === 'ok') {
+          btn.classList.add('is-reachable');
+          if (tag) {
+            tag.className = 'server-status-tag ok';
+            tag.textContent = `Reachable ${health.ms}ms`;
+          }
+          if (ping) ping.className = 'server-ping';
+          if (showReachableOnly) btn.style.display = 'flex';
+        } else if (health.status === 'blocked') {
+          btn.classList.add('is-blocked');
+          if (tag) {
+            tag.className = 'server-status-tag blocked';
+            tag.textContent = 'Blocked';
+          }
+          if (ping) ping.className = 'server-ping slow';
+          if (showReachableOnly) btn.style.display = 'none';
+        } else {
+          if (tag) {
+            tag.className = 'server-status-tag checking';
+            tag.textContent = 'Checking';
+          }
+        }
+      });
+    }
+
+    function toggleReachableOnly() {
+      showReachableOnly = !showReachableOnly;
+      const btn = document.getElementById('reachableFilterBtn');
+      if (btn) btn.classList.toggle('active', showReachableOnly);
+      document.querySelectorAll('.server-btn').forEach(card => {
+        const origin = card.dataset.origin;
+        const health = origin ? serverHealthCache[origin] : null;
+        if (!showReachableOnly) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = (health && health.status === 'blocked') ? 'none' : 'flex';
+        }
+      });
+    }
+
+    async function scanAllServers(force = false) {
+      if (!currentItem || !currentFilteredSources.length) return [];
+      const scanBtn = document.getElementById('scanServersBtn');
+      if (scanBtn) scanBtn.textContent = '⏳ Scanning...';
+
+      const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+      const s = isTv ? DOM.seasonSelect?.value : null;
+      const e = isTv ? DOM.episodeSelect?.value : null;
+
+      const batchSize = 8;
+      for (let i = 0; i < currentFilteredSources.length; i += batchSize) {
+        const batch = currentFilteredSources.slice(i, i + batchSize);
+        await Promise.all(batch.map(src => {
+          const url = buildUrl(src, currentItem, s, e);
+          return probeServerUrl(url, getSourceOrigin(src), force);
+        }));
+        refreshServerCardBadges();
+      }
+
+      if (scanBtn) scanBtn.textContent = '🔍 Scan Wi-Fi';
+      return currentFilteredSources.map((src, idx) => ({
+        idx,
+        src,
+        health: serverHealthCache[getSourceOrigin(src)]
+      }));
+    }
+
+    async function autoFindWorkingServer(fromCurrentNext = false) {
+      if (!currentItem || !currentFilteredSources.length) return;
+      const btn = document.getElementById('autoFindBtn');
+      const placeholderText = document.getElementById('placeholderText');
+      if (btn) btn.textContent = '⏳ Scanning...';
+      if (placeholderText) placeholderText.textContent = 'Scanning for unblocked servers on your network...';
+
+      const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+      const s = isTv ? DOM.seasonSelect?.value : null;
+      const e = isTv ? DOM.episodeSelect?.value : null;
+      const startIdx = fromCurrentNext ? (currentServer + 1) % currentFilteredSources.length : 0;
+
+      const orderedIndices = [];
+      for (let offset = 0; offset < currentFilteredSources.length; offset++) {
+        orderedIndices.push((startIdx + offset) % currentFilteredSources.length);
+      }
+
+      let foundIdx = -1;
+      const batchSize = 6;
+      for (let i = 0; i < orderedIndices.length; i += batchSize) {
+        const chunk = orderedIndices.slice(i, i + batchSize);
+        const results = await Promise.all(
+          chunk.map(async idx => {
+            const src = currentFilteredSources[idx];
+            const url = buildUrl(src, currentItem, s, e);
+            const health = await probeServerUrl(url, getSourceOrigin(src), false);
+            return { idx, health };
+          })
+        );
+        refreshServerCardBadges();
+        const match = results.find(r => r.health.status === 'ok');
+        if (match) {
+          foundIdx = match.idx;
+          break;
+        }
+      }
+
+      if (btn) btn.textContent = '⚡ Auto-Find Working';
+
+      if (foundIdx !== -1) {
+        dismissBlockBanner();
+        selectAndLoadServer(foundIdx, true);
+      } else {
+        showBlockBanner(
+          'All streaming servers',
+          'Your network (e.g. Cisco Umbrella) appears to block every embed domain. Try Trailer or paste a custom mirror under "Blocked by Wi-Fi?".'
+        );
+        if (placeholderText) placeholderText.textContent = 'All embed servers blocked on this Wi-Fi — try Trailer or Custom Mirror.';
+      }
+    }
+
+    function findNextNonBlockedServerIndex(fromIdx) {
+      if (!currentFilteredSources.length) return 0;
+      const len = currentFilteredSources.length;
+      for (let offset = 1; offset <= len; offset++) {
+        const idx = (fromIdx + offset) % len;
+        const health = serverHealthCache[getSourceOrigin(currentFilteredSources[idx])];
+        if (!health || health.status !== 'blocked') {
+          return idx;
+        }
+      }
+      return (fromIdx + 1) % len;
+    }
+
+    function nextServerQuick() {
+      if (!currentItem || !currentFilteredSources.length) return;
+      const nextIdx = findNextNonBlockedServerIndex(currentServer);
+      selectAndLoadServer(nextIdx, false);
+    }
+
+    async function playOfficialTrailer() {
+      if (!currentItem) return;
+      const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+      const t = isTv ? 'tv' : 'movie';
+      try {
+        const res = await fetch(`${CONFIG.BASE_URL}/${t}/${currentItem.id}/videos?api_key=${CONFIG.API_KEY}`);
+        const data = await res.json();
+        const videos = data.results || [];
+        const trailer = videos.find(v => v.site === 'YouTube' && v.type === 'Trailer') || videos.find(v => v.site === 'YouTube');
+        if (trailer && trailer.key) {
+          dismissBlockBanner();
+          toggleFilterHelp(false);
+          DOM.placeholder.style.display = 'none';
+          UnblockEngine.hideError();
+          UnblockEngine.load(`https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1`, 'direct');
+          updateActiveServerPill({ name: 'Official Trailer (YouTube)' }, { status: 'ok' });
+        } else {
+          showBlockBanner('Trailer', 'No official YouTube trailer was found for this title.');
+        }
+      } catch (err) {
+        showBlockBanner('Trailer', 'Could not load trailer metadata right now.');
+      }
+    }
+
+    function loadCustomMirror() {
+      if (!currentItem) return;
+      const input = document.getElementById('customMirrorInput');
+      const raw = (input?.value || '').trim().replace(/\/+$/, '');
+      if (!raw || !/^https?:\/\//i.test(raw)) {
+        showBlockBanner('Custom Mirror', 'Enter a valid https:// base URL first (e.g. https://example.com).');
+        return;
+      }
+      const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+      const t = isTv ? 'tv' : 'movie';
+      const s = isTv ? DOM.seasonSelect?.value : null;
+      const e = isTv ? DOM.episodeSelect?.value : null;
+      const se = isTv && s && e ? `/${s}/${e}` : '';
+      const finalUrl = `${raw}/${t}/${currentItem.id}${se}`;
+      toggleFilterHelp(false);
+      dismissBlockBanner();
+      DOM.placeholder.style.display = 'none';
+      UnblockEngine.hideError();
+      UnblockEngine.load(finalUrl, UnblockEngine.currentMethod);
+      updateActiveServerPill({ name: 'Custom Mirror' }, { status: 'ok' });
+    }
+
+    // ==========================================
+    // CORE FUNCTIONS
+    // ==========================================
+    
+    function buildUrl(source, item, season, episode) {
+      let url = source.url;
+      const isTv = item.media_type === 'tv' || item.first_air_date;
+      const t = isTv ? 'tv' : 'movie';
+      
+      url = url.replace('${t}', t)
+               .replace('${id}', item.id)
+               .replace('${etv}', isTv ? 'embedtv/' : 'embed/');
+      
+      if (isTv && season && episode) {
+        url = url.replace('${se}', `/${season}/${episode}`)
+                 .replace('${sea}', `&season=${season}&episode=${episode}`)
+                 .replace('${sed}', `-${season}-${episode}`)
+                 .replace('${sesq}', `?s=${season}&e=${episode}`)
+                 .replace('${ses}', `&s=${season}&e=${episode}`)
+                 .replace('${seq}', `?season=${season}&episode=${episode}`);
+      } else {
+        url = url.replace('${se}', '').replace('${sea}', '')
+                 .replace('${sed}', '').replace('${sesq}', '')
+                 .replace('${ses}', '').replace('${seq}', '');
+      }
+      
+      return url;
+    }
+
+    function selectAndLoadServer(idx, skipAutoRedirect = false) {
+      if (!currentItem || !currentFilteredSources[idx]) return;
+      currentServer = idx;
+      const source = currentFilteredSources[idx];
+      document.querySelectorAll('.server-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+      const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+      const s = isTv ? DOM.seasonSelect?.value : null;
+      const e = isTv ? DOM.episodeSelect?.value : null;
+      loadVideo(source, currentItem, s, e, skipAutoRedirect);
+    }
+
+    let lastRenderedItemId = null;
+
+    function renderServers(item, season, episode) {
+      const previousServerName =
+        lastRenderedItemId === item.id && currentFilteredSources[currentServer]
+          ? currentFilteredSources[currentServer].name
+          : null;
+      lastRenderedItemId = item.id;
+
+      DOM.serverGrid.innerHTML = '';
+      const isTv = item.media_type === 'tv' || item.first_air_date;
+      let sources = VideoSources.filter(s => !s.type || s.type === (isTv ? 'tv' : 'movie'));
+      if (isTv) {
+        // Put TV & Anime-complete servers first so shows missing from VixSrc don't auto-hit a 404 screen
+        sources = [...sources].sort((a, b) => {
+          const ap = a.tvPriority ?? a.priority ?? 1;
+          const bp = b.tvPriority ?? b.priority ?? 1;
+          return ap - bp;
+        });
+      }
+      currentFilteredSources = sources;
+
+      let preservedIdx = 0;
+      if (previousServerName) {
+        const idx = sources.findIndex(s => s.name === previousServerName);
+        if (idx !== -1) preservedIdx = idx;
+      }
+      currentServer = preservedIdx;
+      
+      sources.forEach((source, idx) => {
+        const btn = document.createElement('div');
+        const origin = getSourceOrigin(source);
+        btn.className = 'server-btn' + (idx === currentServer ? ' active' : '');
+        btn.dataset.origin = origin;
+        const speedClass = source.speed === 'fast' ? '' : source.speed === 'medium' ? 'medium' : 'slow';
+        
+        btn.innerHTML = `
+          <div class="server-info">
+            <div class="server-name">${source.name}<span class="server-status-tag checking">...</span></div>
+            <div class="server-quality">${source.quality} • ${source.speed}${source.note ? ' • ' + source.note : ''}</div>
+          </div>
+          <div class="server-ping ${speedClass}"></div>
+        `;
+        
+        btn.onclick = () => {
+          selectAndLoadServer(idx, true);
+        };
+        
+        DOM.serverGrid.appendChild(btn);
+      });
+
+      refreshServerCardBadges();
+      
+      if (sources.length) {
+        setTimeout(async () => {
+          const preferred = sources[currentServer];
+          const preferredHealth = preferred ? serverHealthCache[getSourceOrigin(preferred)] : null;
+          if (previousServerName && preferredHealth && preferredHealth.status === 'ok') {
+            selectAndLoadServer(currentServer, true);
+          } else {
+            await autoFindWorkingServer(false);
+          }
+          scanAllServers(false);
+        }, 80);
+      }
+    }
+
+    async function loadVideo(source, item, season, episode, skipAutoRedirect = false) {
+      const url = buildUrl(source, item, season, episode);
+      const origin = getSourceOrigin(source);
+      dismissBlockBanner();
+      DOM.placeholder.style.display = 'none';
+      UnblockEngine.hideError();
+      updateActiveServerPill(source, serverHealthCache[origin]);
+      UnblockEngine.load(url, UnblockEngine.currentMethod);
+
+      // Run a fast non-blocking Cisco Umbrella / TLS check so user immediately knows if this domain is filtered
+      probeServerUrl(url, origin, false).then(health => {
+        if (!currentItem || (currentItem.id !== item.id)) return;
+        refreshServerCardBadges();
+        const activeSrc = currentFilteredSources[currentServer];
+        if (activeSrc && activeSrc.name === source.name) {
+          updateActiveServerPill(source, health);
+          if (health.status === 'blocked') {
+            if (!skipAutoRedirect) {
+              showBlockBanner(
+                source.name,
+                'This domain failed TLS/DNS on your network (likely Cisco Umbrella). Searching for an unblocked mirror...'
+              );
+              autoFindWorkingServer(true);
+            } else {
+              showBlockBanner(
+                source.name,
+                'Blocked by your network filter (e.g. Cisco Umbrella / ERR_CERT). Click "Switch to Unblocked" to jump to a working server.'
+              );
+            }
+          }
+        }
+      });
+
+      // Notify parent about playing state for mini player
+      if (window.parent !== window) {
+        window.parent.postMessage({
+          type: 'CINEMA_PLAYING',
+          title: item.title || item.name,
+          url: url
+        }, '*');
+      }
+    }
+
+    function setupTv(item) {
+      fetch(`${CONFIG.BASE_URL}/tv/${item.id}?api_key=${CONFIG.API_KEY}`)
+        .then(r => r.json())
+        .then(data => {
+          DOM.tvSection.style.display = 'block';
+          // NEW: Show TV skip options
+          DOM.tvSkipSection.style.display = 'block';
+          DOM.movieSkipSection.style.display = 'none';
+          
+          // Restore skip preferences
+          restoreSkipPreferences();
+          
+          DOM.seasonSelect.innerHTML = '';
+          
+          (data.seasons || []).forEach(s => {
+            if (s.season_number > 0) {
+              const opt = document.createElement('option');
+              opt.value = s.season_number;
+              opt.text = s.name;
+              DOM.seasonSelect.appendChild(opt);
+            }
+          });
+          
+          DOM.seasonSelect.onchange = () => loadEpisodes(item.id, DOM.seasonSelect.value);
+          DOM.seasonSelect.dispatchEvent(new Event('change'));
+        });
+    }
+
+    function loadEpisodes(tvId, seasonNum) {
+      fetch(`${CONFIG.BASE_URL}/tv/${tvId}/season/${seasonNum}?api_key=${CONFIG.API_KEY}`)
+        .then(r => r.json())
+        .then(data => {
+          DOM.episodeSelect.innerHTML = '';
+          
+          (data.episodes || []).forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e.episode_number;
+            opt.text = `E${e.episode_number}: ${e.name}`;
+            DOM.episodeSelect.appendChild(opt);
+          });
+          
+          DOM.episodeSelect.onchange = () => {
+            renderServers(currentItem, seasonNum, DOM.episodeSelect.value);
+          };
+          
+          if (data.episodes?.length > 0) {
+            DOM.episodeSelect.selectedIndex = 0;
+            DOM.episodeSelect.dispatchEvent(new Event('change'));
+          }
+        });
+    }
+
+    // NEW: Restore skip preferences from localStorage
+    function restoreSkipPreferences() {
+      ['intro', 'outro', 'credits'].forEach(type => {
+        const pref = localStorage.getItem(`skip_${type}`);
+        const toggle = document.getElementById(type === 'intro' ? 'skipIntroToggle' : 
+                                               type === 'outro' ? 'skipOutroToggle' : 
+                                               'skipCreditsToggle');
+        if (toggle && pref === 'true') {
+          toggle.classList.add('active');
+        }
+      });
+    }
+
+    // Popup & Ad Shield Logic
+    function togglePopupShield() {
+      window._blockPopups = !window._blockPopups;
+      const toggle = document.getElementById('popupShieldToggle');
+      const titleSpan = document.getElementById('shieldStatusBadge');
+      if (toggle) {
+        toggle.classList.toggle('active', window._blockPopups);
+      }
+      if (titleSpan) {
+        titleSpan.textContent = window._blockPopups ? '[ACTIVE]' : '[OFF]';
+        titleSpan.style.color = window._blockPopups ? 'var(--success)' : 'var(--danger)';
+      }
+    }
+
+    function toggleThirdPartyCookieBlock() {
+      window._blockThirdPartyCookies = !window._blockThirdPartyCookies;
+      const toggle = document.getElementById('cookieShieldToggle');
+      if (toggle) {
+        toggle.classList.toggle('active', window._blockThirdPartyCookies);
+      }
+      if (currentItem) {
+        const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+        const sources = VideoSources.filter(s => !s.type || s.type === (isTv ? 'tv' : 'movie'));
+        const srcObj = sources[currentServer] || sources[0];
+        if (srcObj) {
+          const s = isTv ? DOM.seasonSelect?.value : null;
+          const e = isTv ? DOM.episodeSelect?.value : null;
+          loadVideo(srcObj, currentItem, s, e, true);
+        }
+      }
+    }
+
+    function toggleStrictSandbox() {
+      window._strictSandbox = !window._strictSandbox;
+      const toggle = document.getElementById('strictSandboxToggle');
+      if (toggle) {
+        toggle.classList.toggle('active', window._strictSandbox);
+      }
+      if (currentItem) {
+        const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+        const sources = VideoSources.filter(s => !s.type || s.type === (isTv ? 'tv' : 'movie'));
+        const srcObj = sources[currentServer] || sources[0];
+        if (srcObj) {
+          const s = isTv ? DOM.seasonSelect?.value : null;
+          const e = isTv ? DOM.episodeSelect?.value : null;
+          loadVideo(srcObj, currentItem, s, e, true);
+        }
+      }
+    }
+
+    // Mini Player Logic
+    function toggleMiniPlayer() {
+      if (!currentItem) return;
+      const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+      const sources = VideoSources.filter(s => !s.type || s.type === (isTv ? 'tv' : 'movie'));
+      const srcObj = sources[currentServer] || sources[0];
+      const s = isTv ? DOM.seasonSelect?.value : null;
+      const e = isTv ? DOM.episodeSelect?.value : null;
+      const activeUrl = srcObj ? buildUrl(srcObj, currentItem, s, e) : '';
+      
+      // Notify parent that we want to minimize
+      if (window.parent !== window) {
+        window.parent.postMessage({
+          type: 'CINEMA_MINIMIZE',
+          title: currentItem.title || currentItem.name,
+          url: activeUrl
+        }, '*');
+      }
+    }
+
+    function restoreFromMini() {
+      const frame = document.getElementById('videoFrame');
+      const videoArea = document.querySelector('.video-frame-wrap') || document.querySelector('.video-area');
+      const mini = document.getElementById('miniPlayer');
+      const modal = document.getElementById('modalOverlay');
+      
+      // Move iframe back to modal
+      videoArea.appendChild(frame);
+      mini.classList.remove('show');
+      
+      // Show modal
+      modal.classList.add('show');
+    }
+
+    function closeMiniPlayer() {
+      const frame = document.getElementById('videoFrame');
+      const videoArea = document.querySelector('.video-frame-wrap') || document.querySelector('.video-area');
+      const mini = document.getElementById('miniPlayer');
+      
+      // Save current state before closing
+      if (currentItem) {
+        const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+        const state = {
+          item: currentItem,
+          server: currentServer,
+          season: isTv ? document.getElementById('seasonSelect').value : null,
+          episode: isTv ? document.getElementById('episodeSelect').value : null,
+          timestamp: Date.now()
+        };
+        localStorage.setItem('aura_last_watched', JSON.stringify(state));
+        renderContinueWatching();
+      }
+
+      frame.src = 'about:blank';
+      videoArea.appendChild(frame);
+      mini.classList.remove('show');
+      currentItem = null;
+      
+      // Also reset modal placeholders
+      document.getElementById('videoPlaceholder').style.display = 'flex';
+    }
+
+    function toggleFullscreenMini() {
+      const mini = document.getElementById('miniPlayer');
+      if (!document.fullscreenElement) {
+        mini.requestFullscreen().catch(err => {
+          console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function renderContinueWatching() {
+      const last = localStorage.getItem('aura_last_watched');
+      const container = document.getElementById('continueWatchingSection');
+      if (!last || !container) return;
+
+      try {
+        const state = JSON.parse(last);
+        container.style.display = 'block';
+        const grid = document.getElementById('continueGrid');
+        grid.innerHTML = '';
+        
+        const card = createCard(state.item);
+        card.classList.add('continue-card');
+        
+        const badge = document.createElement('div');
+        badge.className = 'paused-badge';
+        badge.innerHTML = `<span>⏸</span> PAUSED ${state.season ? `S${state.season} E${state.episode}` : ''}`;
+        card.appendChild(badge);
+
+        // Override click to resume state
+        card.onclick = () => {
+          openModal(state.item);
+          // If it's a TV show, we need to wait for seasons to load then set the correct ones
+          if (state.season) {
+            const checkLoad = setInterval(() => {
+              const sSelect = document.getElementById('seasonSelect');
+              const eSelect = document.getElementById('episodeSelect');
+              if (sSelect && sSelect.options.length > 1) {
+                sSelect.value = state.season;
+                sSelect.dispatchEvent(new Event('change'));
+                
+                const checkEp = setInterval(() => {
+                  if (eSelect && eSelect.options.length > 0) {
+                    eSelect.value = state.episode;
+                    eSelect.dispatchEvent(new Event('change'));
+                    clearInterval(checkEp);
+                  }
+                }, 100);
+                
+                clearInterval(checkLoad);
+              }
+            }, 100);
+          }
+        };
+
+        grid.appendChild(card);
+      } catch(e) { console.error('Continue watching error:', e); }
+    }
+
+    function nextServerFromMini() {
+      if (!currentItem) return;
+      const sources = currentFilteredSources.length
+        ? currentFilteredSources
+        : VideoSources.filter(s => !s.type || s.type === ((currentItem.media_type === 'tv' || currentItem.first_air_date) ? 'tv' : 'movie'));
+      if (!sources.length) return;
+      currentFilteredSources = sources;
+
+      currentServer = findNextNonBlockedServerIndex(currentServer);
+      const source = sources[currentServer];
+      
+      // Update UI in sidebar if visible
+      document.querySelectorAll('.server-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === currentServer);
+      });
+      
+      const isTv = currentItem.media_type === 'tv' || currentItem.first_air_date;
+      const s = isTv ? document.getElementById('seasonSelect').value : null;
+      const e = isTv ? document.getElementById('episodeSelect').value : null;
+      
+      const url = buildUrl(source, currentItem, s, e);
+      updateActiveServerPill(source, serverHealthCache[getSourceOrigin(source)]);
+      UnblockEngine.load(url, UnblockEngine.currentMethod);
+    }
+
+    function makeDraggable(el, handle) {
+      let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+      handle.onmousedown = dragMouseDown;
+
+      function dragMouseDown(e) {
+        e = e || window.event;
+        e.preventDefault();
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+        document.onmouseup = closeDragElement;
+        document.onmousemove = elementDrag;
+      }
+
+      function elementDrag(e) {
+        e = e || window.event;
+        e.preventDefault();
+        pos1 = pos3 - e.clientX;
+        pos2 = pos4 - e.clientY;
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+        el.style.top = (el.offsetTop - pos2) + "px";
+        el.style.left = (el.offsetLeft - pos1) + "px";
+        el.style.bottom = "auto";
+        el.style.right = "auto";
+      }
+
+      function closeDragElement() {
+        document.onmouseup = null;
+        document.onmousemove = null;
+      }
+    }
+
+    const WATCHLIST_KEY = 'gt_cinema_watchlist_v1';
+    let activeNavView = 'home';
+
+    function getWatchlist() {
+      try {
+        const raw = localStorage.getItem(WATCHLIST_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveWatchlist(list) {
+      try {
+        localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function getWatchlistKey(item) {
+      const type = (item.media_type === 'tv' || item.first_air_date) ? 'tv' : 'movie';
+      return `${type}:${item.id}`;
+    }
+
+    function isInWatchlist(item) {
+      if (!item) return false;
+      const key = getWatchlistKey(item);
+      return getWatchlist().some((x) => getWatchlistKey(x) === key);
+    }
+
+    function updateModalWatchlistButton(item) {
+      const btn = document.getElementById('modalWatchlistBtn');
+      if (!btn || !item) return;
+      const saved = isInWatchlist(item);
+      btn.textContent = saved ? '✓ In Watch Later' : '+ Watch Later';
+      btn.classList.toggle('primary', saved);
+    }
+
+    function toggleWatchlist(item) {
+      if (!item) return;
+      const list = getWatchlist();
+      const key = getWatchlistKey(item);
+      const exists = list.some((x) => getWatchlistKey(x) === key);
+      const next = exists
+        ? list.filter((x) => getWatchlistKey(x) !== key)
+        : [{
+            id: item.id,
+            title: item.title || item.name,
+            name: item.name || item.title,
+            poster_path: item.poster_path || '',
+            release_date: item.release_date || '',
+            first_air_date: item.first_air_date || '',
+            vote_average: item.vote_average || 0,
+            media_type: (item.media_type === 'tv' || item.first_air_date) ? 'tv' : 'movie'
+          }, ...list];
+      saveWatchlist(next);
+      renderWatchlistUI();
+      if (currentItem && getWatchlistKey(currentItem) === key) {
+        updateModalWatchlistButton(currentItem);
+      }
+      if (activeNavView === 'mylist') {
+        switchNavView('mylist');
+      }
+    }
+
+    function toggleCurrentModalWatchlist() {
+      if (currentItem) toggleWatchlist(currentItem);
+    }
+
+    function renderWatchlistUI() {
+      const list = getWatchlist();
+      const badge = document.getElementById('myListCount');
+      if (badge) badge.textContent = String(list.length);
+
+      document.querySelectorAll('.watchlist-card-btn').forEach((btn) => {
+        const key = btn.dataset.wlKey;
+        const saved = list.some((x) => getWatchlistKey(x) === key);
+        btn.classList.toggle('saved', saved);
+        btn.textContent = saved ? '✓ Saved' : '+ Watch Later';
+      });
+
+      const section = document.getElementById('watchLaterSection');
+      const grid = document.getElementById('watchLaterGrid');
+      if (!section || !grid) return;
+      if (list.length === 0 || activeNavView === 'mylist') {
+        section.style.display = 'none';
+        return;
+      }
+      section.style.display = 'block';
+      grid.innerHTML = '';
+      list.slice(0, 8).forEach((item) => grid.appendChild(createCard(item)));
+    }
+
+    function switchNavView(view) {
+      activeNavView = view;
+      document.querySelectorAll('.nav-link[data-view]').forEach((link) => {
+        link.classList.toggle('active', link.dataset.view === view);
+      });
+
+      const titleEl = document.getElementById('sectionTitle');
+      if (view === 'mylist') {
+        const list = getWatchlist();
+        if (titleEl) titleEl.textContent = `My Watch Later List (${list.length})`;
+        renderWatchlistUI();
+        DOM.grid.innerHTML = '';
+        if (list.length === 0) {
+          DOM.grid.innerHTML = '<div style="grid-column:1/-1;padding:48px 20px;text-align:center;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:16px;">Your Watch Later list is empty. Click <strong>+ Watch Later</strong> on any movie or TV show to save it here.</div>';
+        } else {
+          list.forEach((item) => DOM.grid.appendChild(createCard(item)));
+        }
+        return;
+      }
+
+      if (view === 'movies') {
+        if (titleEl) titleEl.textContent = 'Popular Movies';
+      } else if (view === 'tv') {
+        if (titleEl) titleEl.textContent = 'Popular TV Shows';
+      } else {
+        if (titleEl) titleEl.textContent = 'Trending Now';
+      }
+      renderWatchlistUI();
+      loadContent(CONFIG.CURRENT_CATEGORY || 'all');
+    }
+
+    function openModal(item) {
+      currentItem = item;
+      updateModalWatchlistButton(item);
+      // Close mini player if opening a new item
+      const mini = document.getElementById('miniPlayer');
+      if (mini.classList.contains('show')) {
+        closeMiniPlayer();
+      }
+      
+      document.getElementById('modalTitle').textContent = item.title || item.name;
+      document.getElementById('modalMeta').textContent = 
+        `${(item.release_date || item.first_air_date || '').substring(0,4)} • ${(item.media_type === 'tv' || item.first_air_date) ? 'TV Series' : 'Movie'} • ⭐ ${item.vote_average?.toFixed(1) || 'N/A'}`;
+      document.getElementById('modalPoster').src = CONFIG.IMG_URL + (item.poster_path || '');
+      
+      UnblockEngine.retryCount = 0;
+      UnblockEngine.isLoading = false;
+      dismissBlockBanner();
+      toggleFilterHelp(false);
+      
+      DOM.modal.classList.add('show');
+      DOM.placeholder.style.display = 'flex';
+      DOM.tvSection.style.display = 'none';
+      // NEW: Hide skip sections by default
+      DOM.tvSkipSection.style.display = 'none';
+      DOM.movieSkipSection.style.display = 'none';
+      
+      UnblockEngine.currentMethod = CONFIG.DEFAULT_METHOD;
+      UnblockEngine.updateUI(CONFIG.DEFAULT_METHOD);
+      
+      if (item.media_type === 'tv' || item.first_air_date) {
+        setupTv(item);
+      } else {
+        // NEW: Show movie skip options
+        DOM.movieSkipSection.style.display = 'block';
+        restoreSkipPreferences();
+        renderServers(item);
+      }
+    }
+
+    function closeModal() {
+      const frame = document.getElementById('videoFrame');
+      const mini = document.getElementById('miniPlayer');
+      dismissBlockBanner();
+      toggleFilterHelp(false);
+      
+      // If a video is actually playing/loaded, transition to mini player on exit
+      if (currentItem && frame.src !== 'about:blank' && !mini.classList.contains('show')) {
+        toggleMiniPlayer();
+        return;
+      }
+
+      DOM.modal.classList.remove('show');
+      
+      // Also ensure mini player is cleared if we are fully closing from the modal
+      if (!mini.classList.contains('show')) {
+        if (DOM.frame._currentBlob) {
+          URL.revokeObjectURL(DOM.frame._currentBlob);
+          DOM.frame._currentBlob = null;
+        }
+        DOM.frame.src = 'about:blank';
+        DOM.placeholder.style.display = 'flex';
+        UnblockEngine.hideError();
+      }
+    }
+
+    function createCard(item) {
+      const card = document.createElement('div');
+      card.className = 'movie-card';
+      
+      const img = item.poster_path ? CONFIG.IMG_URL + item.poster_path : 
+        'https://via.placeholder.com/500x750/1a1a25/6366f1?text=No+Image';
+      
+      const year = (item.release_date || item.first_air_date || '').substring(0,4);
+      const rating = item.vote_average ? item.vote_average.toFixed(1) : 'N/A';
+      const saved = isInWatchlist(item);
+      const wlKey = getWatchlistKey(item);
+      
+      card.innerHTML = `
+        <img src="${img}" loading="lazy" alt="${item.title || item.name}">
+        <div class="movie-info">
+          <div class="movie-title">${item.title || item.name}</div>
+          <div class="movie-meta">
+            <span>${year}</span>
+            <span class="rating">★ ${rating}</span>
+          </div>
+        </div>
+      `;
+
+      const wlBtn = document.createElement('button');
+      wlBtn.type = 'button';
+      wlBtn.className = `watchlist-card-btn ${saved ? 'saved' : ''}`;
+      wlBtn.dataset.wlKey = wlKey;
+      wlBtn.textContent = saved ? '✓ Saved' : '+ Watch Later';
+      wlBtn.onclick = (e) => {
+        e.stopPropagation();
+        toggleWatchlist(item);
+      };
+      card.appendChild(wlBtn);
+      
+      card.onclick = () => openModal(item);
+      return card;
+    }
+
+    async function loadContent(category = 'all', page = 1) {
+      if (activeNavView === 'mylist') {
+        switchNavView('mylist');
+        return;
+      }
+      DOM.grid.innerHTML = '<div class="skeleton" style="aspect-ratio:2/3"></div>'.repeat(6);
+      
+      try {
+        if (category === 'all') {
+          if (activeNavView === 'movies') {
+            const movies = await fetch(`${CONFIG.BASE_URL}/movie/popular?api_key=${CONFIG.API_KEY}&page=${page}`).then(r => r.json());
+            DOM.grid.innerHTML = '';
+            (movies.results || []).forEach(item => DOM.grid.appendChild(createCard({ ...item, media_type: 'movie' })));
+          } else if (activeNavView === 'tv') {
+            const shows = await fetch(`${CONFIG.BASE_URL}/tv/popular?api_key=${CONFIG.API_KEY}&page=${page}`).then(r => r.json());
+            DOM.grid.innerHTML = '';
+            (shows.results || []).forEach(item => DOM.grid.appendChild(createCard({ ...item, media_type: 'tv' })));
+          } else {
+            const [movies, shows] = await Promise.all([
+              fetch(`${CONFIG.BASE_URL}/movie/popular?api_key=${CONFIG.API_KEY}&page=${page}`).then(r => r.json()),
+              fetch(`${CONFIG.BASE_URL}/tv/popular?api_key=${CONFIG.API_KEY}&page=${page}`).then(r => r.json())
+            ]);
+            const combined = [...(movies.results||[]).map(m => ({ ...m, media_type: 'movie' })), ...(shows.results||[]).map(s => ({ ...s, media_type: 'tv' }))]
+              .sort(() => Math.random() - 0.5);
+            DOM.grid.innerHTML = '';
+            combined.forEach(item => DOM.grid.appendChild(createCard(item)));
+          }
+        } else {
+          const mediaEndpoint = activeNavView === 'tv' ? 'tv' : 'movie';
+          const url = `${CONFIG.BASE_URL}/discover/${mediaEndpoint}?api_key=${CONFIG.API_KEY}&with_genres=${category}&sort_by=popularity.desc&page=${page}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          DOM.grid.innerHTML = '';
+          (data.results || []).forEach(item => DOM.grid.appendChild(createCard({ ...item, media_type: mediaEndpoint })));
+        }
+      } catch (e) {
+        console.error('Load error:', e);
+      }
+    }
+
+    async function searchContent(query) {
+      if (!query.trim()) {
+        loadContent(CONFIG.CURRENT_CATEGORY || 'all');
+        return;
+      }
+      
+      DOM.grid.innerHTML = '<div class="skeleton" style="aspect-ratio:2/3"></div>'.repeat(6);
+      
+      try {
+        const res = await fetch(`${CONFIG.BASE_URL}/search/multi?api_key=${CONFIG.API_KEY}&query=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        const filtered = (data.results || []).filter(i => i.media_type === 'movie' || i.media_type === 'tv');
+        DOM.grid.innerHTML = '';
+        filtered.forEach(item => DOM.grid.appendChild(createCard(item)));
+        document.getElementById('sectionTitle').textContent = `Search: "${query}"`;
+      } catch (e) {
+        console.error('Search error:', e);
+      }
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('DOM loaded, attaching event listeners');
+      renderContinueWatching();
+      renderWatchlistUI();
+
+      document.querySelectorAll('.nav-link[data-view]').forEach((link) => {
+        link.addEventListener('click', () => {
+          switchNavView(link.dataset.view);
+          document.querySelector('.content')?.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+      
+      const agreeBtn = document.getElementById('agreeBtn');
+      if (agreeBtn) {
+        agreeBtn.addEventListener('click', function(e) {
+          console.log('Button clicked via addEventListener');
+          e.preventDefault();
+          enterExperience();
+        });
+      }
+      
+      document.querySelectorAll('.category-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const cat = pill.dataset.cat;
+          CONFIG.CURRENT_CATEGORY = cat;
+          if (activeNavView === 'mylist') {
+            activeNavView = 'home';
+            document.querySelectorAll('.nav-link[data-view]').forEach(l => l.classList.toggle('active', l.dataset.view === 'home'));
+            renderWatchlistUI();
+          }
+          
+          const catNames = {
+            'all': activeNavView === 'tv' ? 'Popular TV Shows' : activeNavView === 'movies' ? 'Popular Movies' : 'Trending Now',
+            '28': 'Action Movies', '35': 'Comedy', '18': 'Drama',
+            '27': 'Horror', '878': 'Sci-Fi', '10749': 'Romance', '16': 'Animation',
+            '80': 'Crime', '14': 'Fantasy', '9648': 'Mystery', '10752': 'War', '37': 'Western'
+          };
+          
+          document.getElementById('sectionTitle').textContent = catNames[cat] || 'Movies';
+          loadContent(cat);
+        });
+      });
+
+      document.getElementById('methodTabs').addEventListener('click', (e) => {
+        if (e.target.classList.contains('method-tab')) {
+          const method = e.target.dataset.method;
+          UnblockEngine.currentMethod = method;
+          UnblockEngine.updateUI(method);
+          
+          const activeServer = document.querySelector('.server-btn.active');
+          if (activeServer && currentItem) {
+            activeServer.click();
+          }
+        }
+      });
+
+      document.getElementById('closeModal').addEventListener('click', closeModal);
+      DOM.modal.addEventListener('click', (e) => {
+        if (e.target === DOM.modal) closeModal();
+      });
+
+      let searchTimeout;
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => searchContent(e.target.value), 500);
+      });
+
+      window.addEventListener('scroll', () => {
+        document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+      });
+
+      document.getElementById('browseBtn').addEventListener('click', () => {
+        document.querySelector('.content').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        UnblockEngine.hideError();
+        const activeServer = document.querySelector('.server-btn.active');
+        if (activeServer) activeServer.click();
+      });
+
+      const nextServerBtn = document.getElementById('nextServerBtn');
+      if (nextServerBtn) {
+        nextServerBtn.addEventListener('click', () => {
+          UnblockEngine.hideError();
+          nextServerQuick();
+        });
+      }
+    });
+  </script>
+</body>
+</html>

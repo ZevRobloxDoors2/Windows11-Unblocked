@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <!-- Rounded Outer Border / Wood Chalk Frame -->
+  <rect x="12" y="24" width="168" height="144" rx="24" fill="#F4B400"/>
+  <!-- Dark Green Blackboard -->
+  <rect x="24" y="36" width="144" height="120" rx="14" fill="#137333"/>
+  <!-- Left Student (White Outline) -->
+  <circle cx="68" cy="84" r="11" fill="#FFFFFF"/>
+  <path d="M48 122 C48 106 58 102 68 102 C78 102 88 106 88 122" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <!-- Right Student (White Outline) -->
+  <circle cx="124" cy="84" r="11" fill="#FFFFFF"/>
+  <path d="M104 122 C104 106 114 102 124 102 C134 102 144 106 144 122" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <!-- Center Teacher (Yellow Chalk) -->
+  <circle cx="96" cy="74" r="14" fill="#F4B400"/>
+  <path d="M72 126 C72 108 82 100 96 100 C110 100 120 108 120 126" fill="none" stroke="#F4B400" stroke-width="6.5" stroke-linecap="round"/>
+  <!-- Chalk on tray -->
+  <rect x="134" y="142" width="18" height="6" rx="3" fill="#FFFFFF" opacity="0.9"/>
+</svg>

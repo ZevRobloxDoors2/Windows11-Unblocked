@@ -3,14 +3,77 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="https://upload.wikimedia.org/wikipedia/commons/e/e4/Windows_11_logo.svg" />
-    <title>Windows 11</title>
-    <meta name="description" content="A functional and interactive recreation of the Windows 11" />
+    <title>Windows 11 Unblocked</title>
+    <meta name="description" content="Windows 11 desktop simulator with unblocked games, apps, Store, chat, and voice lounge." />
+    <meta property="og:title" content="Windows 11 Unblocked" />
+    <meta property="og:description" content="Windows 11 desktop simulator with unblocked games, apps, Store, chat, and voice lounge." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="manifest" href="./manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="text/javascript">
+      // Single Page Apps for GitHub Pages redirect handler
+      (function(l) {
+        if (l.search[1] === '/' ) {
+          var decoded = l.search.slice(1).split('&').map(function(s) {
+            return s.replace(/~and~/g, '&');
+          }).reduce(function(acc, s) {
+            var parts = s.split('=');
+            acc[parts[0]] = parts[1] && decodeURIComponent(parts[1].replace(/\+/g, ' '));
+            return acc;
+          }, {});
+          if (decoded.p !== undefined) {
+            window.history.replaceState(null, null,
+              l.pathname.slice(0, -1) + (decoded.p || '') +
+              (decoded.q ? '?' + decoded.q : '') +
+              l.hash
+            );
+          }
+        }
+      }(window.location));
+    </script>
+    <script>
+      // YouTube Playables SDK Mock - Enhanced for FRVR and others
+      const noop = () => {};
+      const noopPromise = () => Promise.resolve({});
+
+      window.ytgame = {
+        system: {
+          getLanguage: () => 'en',
+          isAudioEnabled: () => true,
+          onPause: (cb) => {
+            if (typeof cb === 'function') window._ytPauseCb = cb;
+            return { unsubscribe: noop };
+          },
+          onResume: (cb) => {
+            if (typeof cb === 'function') window._ytResumeCb = cb;
+            return { unsubscribe: noop };
+          },
+          loadData: noopPromise,
+          saveData: noopPromise,
+          sendScore: noop,
+          setGameReady: noop,
+          getSDKVersion: () => '1.0.0',
+        },
+        game: {
+          firstClick: noop,
+          gameReady: noop,
+          loadFinished: noop
+        },
+        engagement: {
+          sendEvent: noop
+        }
+      };
+
+      if (window.parent && window.parent !== window) {
+        window.parent.ytgame = window.ytgame;
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

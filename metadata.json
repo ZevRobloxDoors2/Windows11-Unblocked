@@ -1,5 +1,6 @@
 {
-  "name": "Windows 11",
-  "description": "A functional and interactive recreation of the Windows 11",
-  "requestFramePermissions": []
+  "name": "Windows 11 Unblocked",
+  "description": "Windows 11 desktop simulator with unblocked games, apps, Store, chat, and voice lounge.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

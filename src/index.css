@@ -1,68 +1,167 @@
-@import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
+@variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --font-sans: "Segoe UI Variable", "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-body {
-  @apply bg-black text-white overflow-hidden select-none;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #09090b;
+    color: #f4f4f5;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  }
 }
 
-/* Windows 11 Mica & Acrylic glass materials */
+@layer utilities {
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ======================================================
+   WINDOWS 11 MICA, ACRYLIC TASKBAR & CUSTOM SCROLLBARS
+   ====================================================== */
+
 .win11-mica {
-  background: rgba(32, 32, 32, 0.85);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
-}
-
-.win11-acrylic {
-  background: rgba(28, 28, 28, 0.75);
-  backdrop-filter: blur(50px) saturate(200%);
-  -webkit-backdrop-filter: blur(50px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(32, 32, 36, 0.84);
+  backdrop-filter: blur(40px) saturate(160%);
+  -webkit-backdrop-filter: blur(40px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
 }
 
 .win11-taskbar {
-  background: rgba(24, 24, 24, 0.75);
-  backdrop-filter: blur(60px) saturate(190%);
-  -webkit-backdrop-filter: blur(60px) saturate(190%);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  background: rgba(24, 24, 28, 0.78);
+  backdrop-filter: blur(32px) saturate(165%);
+  -webkit-backdrop-filter: blur(32px) saturate(165%);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Windows 11 subtle scrollbars */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.35);
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
-@keyframes win11Open {
-  from {
+/* ======================================================
+   QUALITY MODES: LOW QUALITY vs HIGH QUALITY
+   ====================================================== */
+
+html.low-quality [class*="backdrop-blur"],
+html.low-quality .win11-mica,
+html.low-quality .win11-taskbar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.low-quality .win11-mica {
+  background: rgba(28, 28, 32, 0.96);
+}
+
+html.low-quality .win11-taskbar {
+  background: rgba(20, 20, 24, 0.96);
+}
+
+html.low-quality .blur-3xl,
+html.low-quality .blur-2xl,
+html.low-quality [class*="blur-["] {
+  filter: none !important;
+  opacity: 0.25 !important;
+}
+
+html.low-quality .animate-ping,
+html.low-quality .animate-bounce,
+html.low-quality .animate-pulse {
+  animation: none !important;
+}
+
+/* ======================================================
+   FULLSCREEN FROSTED RED GLASS EXIT BUTTON
+   ====================================================== */
+
+@keyframes glass-sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
     opacity: 0;
-    transform: translateY(24px) scale(0.96);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(220%) skewX(-24deg);
+    opacity: 0;
   }
 }
 
-.animate-win11-open {
-  animation: win11Open 0.22s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+.glass-exit-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(248, 113, 113, 0.36) 0%,
+    rgba(220, 38, 38, 0.24) 55%,
+    rgba(153, 27, 27, 0.34) 100%
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(254, 202, 202, 0.42);
+  border-top-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 8px rgba(185, 28, 28, 0.35),
+    0 12px 32px rgba(220, 38, 38, 0.38),
+    0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
+.glass-exit-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-24deg);
+  pointer-events: none;
+  animation: glass-sheen-sweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 forwards;
+}
+
+.glass-exit-btn:hover::before {
+  animation: glass-sheen-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
