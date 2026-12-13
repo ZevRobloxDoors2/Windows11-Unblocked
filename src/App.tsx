@@ -67,7 +67,9 @@ const VIEW_TITLES: Record<string, string> = {
 export function App() {
   // Auth & Profile
   const [authReady, setAuthReady] = useState(false);
-  const [isGuestMode, setIsGuestMode] = useState(() => localStorage.getItem('ebox_guest_mode') === 'true');
+  const [isGuestMode, setIsGuestMode] = useState(
+    () => localStorage.getItem('ebox_guest_mode') === 'true' || sessionStorage.getItem('ebox_guest_mode') === 'true'
+  );
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
@@ -277,7 +279,10 @@ export function App() {
         unsubNotifs = onSnapshot(qNotifs, (snap) => {
           setNotificationCount(snap.size);
         }, () => {});
-      } else if (localStorage.getItem('ebox_guest_mode') === 'true') {
+      } else if (
+        localStorage.getItem('ebox_guest_mode') === 'true' ||
+        sessionStorage.getItem('ebox_guest_mode') === 'true'
+      ) {
         setIsGuestMode(true);
         setIsSignedIn(true);
         setProfile({
@@ -418,6 +423,7 @@ export function App() {
     setMinimizedViews([]);
     setCurrentView('home');
     localStorage.removeItem('ebox_guest_mode');
+    sessionStorage.removeItem('ebox_guest_mode');
     setIsGuestMode(false);
     setIsSignedIn(false);
     setProfile(null);
@@ -427,7 +433,10 @@ export function App() {
   };
 
   const handleAuthConfirm = () => {
-    if (localStorage.getItem('ebox_guest_mode') === 'true') {
+    if (
+      localStorage.getItem('ebox_guest_mode') === 'true' ||
+      sessionStorage.getItem('ebox_guest_mode') === 'true'
+    ) {
       setIsGuestMode(true);
       setIsSignedIn(true);
       setProfile({

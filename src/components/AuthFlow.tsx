@@ -205,8 +205,9 @@ export function AuthFlow({ onConfirm }: { onConfirm: () => void }) {
   };
 
   const handleGuestPlay = () => {
+    localStorage.setItem('ebox_guest_mode', 'true');
     sessionStorage.setItem('ebox_guest_mode', 'true');
-    window.location.reload();
+    onConfirm();
   };
 
   if (view === 'loading') {
@@ -374,7 +375,10 @@ export function AuthFlow({ onConfirm }: { onConfirm: () => void }) {
                 <button onClick={() => setView('tester_login')} className="w-full py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg border border-white/10 transition-colors">
                   Tester & Owner Sign in
                 </button>
-                <button onClick={() => setView('login')} className="mt-4 text-sm text-white/50 hover:text-white transition-colors">Cancel</button>
+                <button onClick={handleGuestPlay} className="w-full py-2.5 bg-transparent hover:bg-white/5 text-white/70 hover:text-white text-xs font-medium rounded-lg transition-colors">
+                  Skip sign in
+                </button>
+                <button onClick={() => setView('login')} className="mt-2 text-sm text-white/50 hover:text-white transition-colors">Cancel</button>
               </>
             )}
 
